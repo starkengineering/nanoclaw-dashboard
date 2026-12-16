@@ -29,9 +29,21 @@ export function tasksPage(): string {
       return badge(status || '?', 'gray');
     }
 
+    // Task times arrive as UTC; show them in the viewer's local time, e.g. "Mon 21 Dec, 09:00".
+    function localTime(s) {
+      if (!s) return '';
+      const d = new Date(s);
+      if (isNaN(d.getTime())) return s;
+      return d.toLocaleString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+    }
+
+    function triggerText(t) {
+      return t.recurrence ? t.trigger_text : 'Once, ' + (localTime(t.process_after) || 'time not set');
+    }
+
     function trigger(t) {
       const raw = t.recurrence ? '<div class="muted">' + esc(t.recurrence) + '</div>' : '';
-      return esc(t.trigger_text) + raw;
+      return esc(triggerText(t)) + raw;
     }
 
     function actions(t) {
@@ -78,7 +90,7 @@ export function tasksPage(): string {
             '<td>' + statusBadge(t.status) + '</td>' +
             '<td>' + trigger(t) + '</td>' +
             '<td>' + (t.has_script ? badge('script', 'purple') : '<span class="muted">none</span>') + '</td>' +
-            '<td>' + esc(t.next_run || '-') + '</td>' +
+            '<td>' + esc(localTime(t.next_run) || '-') + '</td>' +
             '<td>' + (t.last_run ? timeAgo(t.last_run) : 'never') + '</td>' +
             '<td>' + (t.runs || 0) + (t.failed_runs ? ' ' + badge(t.failed_runs + ' failed', 'red') : '') + '</td>' +
             '<td style="white-space:nowrap">' + actions(t) + '</td>' +
@@ -102,13 +114,13 @@ export function tasksPage(): string {
 
         html += '<div class="detail-panel">';
         html += row('Agent', (t.agent_group_name || '') + ' (' + t.agent_group_id + ')');
-        html += row('Trigger', t.trigger_text);
+        html += row('Trigger', triggerText(t));
         if (t.recurrence) html += row('Cron', t.recurrence);
-        else html += row('Runs once at', t.process_after || '-');
-        html += row('Next run', t.next_run || (t.status === 'completed' ? 'none (finished)' : t.process_after || '-'));
-        html += row('Last run', t.last_run || 'never');
+        else html += row('Runs once at', localTime(t.process_after) || '-');
+        html += row('Next run', localTime(t.next_run) || (t.status === 'completed' ? 'none (finished)' : localTime(t.process_after) || '-'));
+        html += row('Last run', localTime(t.last_run) || 'never');
         html += row('Runs', (t.completed_runs ?? t.runs ?? 0) + ' completed, ' + (t.failed_runs || 0) + ' failed');
-        html += row('Created', t.created_at);
+        html += row('Created', localTime(t.created_at));
         html += '</div>';
 
         html += '<h3 class="section-title">Gate script</h3>';
