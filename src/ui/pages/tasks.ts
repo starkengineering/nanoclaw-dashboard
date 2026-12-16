@@ -53,16 +53,20 @@ export function tasksPage(): string {
       if (t.status === 'paused') html += '<button class="btn" onclick="act(\\'' + id + '\\', \\'arm\\')">Arm</button>';
       if (t.status === 'pending' || t.status === 'paused') {
         html += '<button class="btn btn-warn" onclick="act(\\'' + id + '\\', \\'run\\')">Run now</button>';
+        html += '<button class="btn btn-danger" onclick="act(\\'' + id + '\\', \\'delete\\')">Delete</button>';
       }
       return html;
     }
 
     async function act(id, action) {
       if (action === 'run' && !confirm('Run ' + id + ' now? It wakes the agent, uses tokens and may post messages.')) return;
+      if (action === 'delete' && !confirm('Delete ' + id + ' permanently? This removes the task, its session messages and its run log. It cannot be undone. A task that is running right now cannot be deleted.')) return;
       document.querySelectorAll('.btn').forEach((b) => (b.disabled = true));
       try {
         await apiPost('/api/tasks/' + encodeURIComponent(id) + '/' + action);
-        notice(action === 'run' ? 'Queued ' + id + ' to run now.' : (action === 'arm' ? 'Armed ' : 'Paused ') + id + '.', 'green');
+        const done = { run: 'Queued ' + id + ' to run now.', arm: 'Armed ' + id + '.', pause: 'Paused ' + id + '.', delete: 'Deleted ' + id + '.' };
+        notice(done[action], 'green');
+        if (action === 'delete' && new URLSearchParams(location.search).get('id')) { location.href = '/dashboard/tasks'; return; }
       } catch (e) {
         notice('Could not ' + action + ' ' + id + ': ' + e.message, 'red');
       }

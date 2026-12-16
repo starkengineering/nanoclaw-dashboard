@@ -148,7 +148,7 @@ export interface ActivityBucket {
 }
 
 /** Host commands the Tasks page may call (Stark fork). */
-export type TaskCommandName = 'tasks-list' | 'tasks-get' | 'tasks-pause' | 'tasks-resume' | 'tasks-run';
+export type TaskCommandName = 'tasks-list' | 'tasks-get' | 'tasks-pause' | 'tasks-resume' | 'tasks-run' | 'tasks-delete';
 
 /**
  * Runs a host command and returns its data (Stark fork). The dashboard stays

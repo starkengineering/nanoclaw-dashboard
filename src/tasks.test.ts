@@ -97,9 +97,16 @@ describe('tasks API with a host command hook', () => {
     assert.deepEqual(calls[0].args, { id: 'weather-watch-1a2b' });
   });
 
-  it('refuses an unknown action without calling the host', async () => {
+  it('maps Delete to the host delete command', async () => {
     calls.length = 0;
     const res = await post('/api/tasks/weather-watch-1a2b/delete');
+    assert.equal(res.status, 200);
+    assert.deepEqual(calls.map((c) => c.name), ['tasks-delete']);
+  });
+
+  it('refuses an unknown action without calling the host', async () => {
+    calls.length = 0;
+    const res = await post('/api/tasks/weather-watch-1a2b/cancel');
     assert.equal(res.status, 404);
     assert.equal(calls.length, 0);
   });

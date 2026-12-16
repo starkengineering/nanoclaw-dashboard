@@ -186,6 +186,8 @@ const CSS = `
   .btn:disabled { opacity: 0.4; cursor: default; }
   .btn-warn { background: #3a3a1a; color: #facc15; border-color: #4a4a2a; }
   .btn-warn:hover { background: #45451f; }
+  .btn-danger { background: #3a1a1a; color: #f87171; border-color: #4a2a2a; }
+  .btn-danger:hover { background: #452020; }
   .code-block {
     background: #151515;
     border: 1px solid #2a2a2a;

@@ -10,6 +10,7 @@
  *   POST /api/tasks/:id/pause       pause an armed task
  *   POST /api/tasks/:id/arm         arm a paused task (host verb: tasks-resume)
  *   POST /api/tasks/:id/run         fire once now, schedule unchanged
+ *   POST /api/tasks/:id/delete      delete the task, its session and run log (host refuses while running)
  */
 import type http from 'http';
 import cronstrue from 'cronstrue';
@@ -23,6 +24,7 @@ export const TASK_ACTIONS: Record<string, TaskCommandName> = {
   pause: 'tasks-pause',
   arm: 'tasks-resume',
   run: 'tasks-run',
+  delete: 'tasks-delete',
 };
 
 type TaskRow = Record<string, unknown> & {
