@@ -147,7 +147,21 @@ export interface ActivityBucket {
   outbound: number;
 }
 
+/** Host commands the Tasks page may call (Stark fork). */
+export type TaskCommandName = 'tasks-list' | 'tasks-get' | 'tasks-pause' | 'tasks-resume' | 'tasks-run';
+
+/**
+ * Runs a host command and returns its data (Stark fork). The dashboard stays
+ * free of NanoClaw code: the host decides what each command does. Throws on
+ * failure; the message is shown to the user.
+ */
+export type DashboardCommand = (name: TaskCommandName, args: Record<string, unknown>) => Promise<unknown>;
+
 export interface DashboardConfig {
   port?: number;
   secret?: string;
+  /** Optional. Without it the Tasks page says task commands are unavailable. */
+  command?: DashboardCommand;
+  /** Optional host version, shown in the sidebar, e.g. "NanoClaw 2026.11.0". */
+  hostVersion?: string;
 }

@@ -2,6 +2,33 @@
 
 Dashboard for [NanoClaw](https://github.com/qwibitai/nanoclaw) — receives JSON snapshots and serves a monitoring UI.
 
+## Stark Engineering fork
+
+This is a fork of [nanocoai/nanoclaw-dashboard](https://github.com/nanocoai/nanoclaw-dashboard), kept on the
+`stark` branch and versioned `<upstream version>-stark.<n>`. It adds:
+
+- **Tasks page** (`/dashboard/tasks`): live list of scheduled tasks (status armed or paused, trigger as cron and
+  in plain English via [cronstrue](https://github.com/bradymholt/cRonstrue), gate script, next and last run,
+  runs and failures) with **Pause**, **Arm** and **Run now**, and a detail view with the prompt, gate script and
+  run log.
+- **Version label** in the sidebar: this package's version, "Stark fork", and the host version when given.
+
+Tasks are read live, not from the snapshot, through an optional hook the host passes in:
+
+```ts
+startDashboard({
+  port: 3100,
+  secret,
+  hostVersion: 'NanoClaw 2026.11.0',
+  // name is one of tasks-list, tasks-get, tasks-pause, tasks-resume, tasks-run
+  command: async (name, args) => runHostCommand(name, args),
+});
+```
+
+The dashboard keeps no NanoClaw code: the host decides what each command does. Without `command` the Tasks
+page says task commands are unavailable. Installed from a GitHub release tarball, not npm. `npm test` builds and
+runs the tests (Node's built-in runner).
+
 ## Architecture
 
 The dashboard is a standalone HTTP server with zero NanoClaw dependencies. It receives periodic JSON snapshots via `POST /api/ingest` and serves a dark-themed monitoring UI.

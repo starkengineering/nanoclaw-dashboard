@@ -12,6 +12,8 @@ import { channelsPage } from './ui/pages/channels.js';
 import { messagesPage } from './ui/pages/messages.js';
 import { usersPage } from './ui/pages/users.js';
 import { logsPage } from './ui/pages/logs.js';
+import { tasksPage } from './ui/pages/tasks.js';
+import { handleTasksApi } from './tasks.js';
 
 function json(res: http.ServerResponse, data: unknown, status = 200): void {
   res.writeHead(status, { 'Content-Type': 'application/json' });
@@ -30,6 +32,9 @@ export async function dispatch(
   res: http.ServerResponse,
 ): Promise<void> {
   const s = getSnapshot();
+
+  // Tasks are live through the host command hook, not the snapshot (Stark fork).
+  if (await handleTasksApi(method, path, res)) return;
 
   // --- API routes ---
   if (method === 'GET' && path === '/api/status') {
@@ -133,6 +138,7 @@ export async function dispatch(
     if (path === '/dashboard') return html(res, overviewPage());
     if (path.startsWith('/dashboard/agent-groups')) return html(res, agentGroupsPage());
     if (path === '/dashboard/sessions') return html(res, sessionsPage());
+    if (path.startsWith('/dashboard/tasks')) return html(res, tasksPage());
     if (path === '/dashboard/channels') return html(res, channelsPage());
     if (path.startsWith('/dashboard/messages')) return html(res, messagesPage());
     if (path === '/dashboard/users') return html(res, usersPage());

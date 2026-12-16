@@ -1,7 +1,7 @@
 {
   "name": "@nanoco/nanoclaw-dashboard",
-  "version": "0.3.0",
-  "description": "Dashboard for NanoClaw — receives JSON snapshots and serves a monitoring UI",
+  "version": "0.3.0-stark.1",
+  "description": "Dashboard for NanoClaw (Stark Engineering fork: adds a Tasks page with Pause, Arm and Run now)",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -14,20 +14,30 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "start": "node dist/cli.js"
+    "start": "node dist/cli.js",
+    "test": "tsc && node --test \"dist/**/*.test.js\""
   },
-  "keywords": ["nanoclaw", "dashboard", "monitoring", "claude"],
+  "keywords": [
+    "nanoclaw",
+    "dashboard",
+    "monitoring",
+    "claude"
+  ],
   "author": "Qwibit AI",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/qwibitai/nanoclaw-dashboard.git"
+    "url": "https://github.com/starkengineering/nanoclaw-dashboard.git"
   },
   "files": [
-    "dist/**/*"
+    "dist/**/*",
+    "!dist/**/*.test.*"
   ],
   "devDependencies": {
     "typescript": "^5.7.0",
     "@types/node": "^22.0.0"
+  },
+  "dependencies": {
+    "cronstrue": "3.67.0"
   }
 }

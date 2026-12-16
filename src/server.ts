@@ -5,7 +5,7 @@
  */
 import http from 'http';
 
-import type { DashboardConfig, DashboardSnapshot } from './types.js';
+import type { DashboardCommand, DashboardConfig, DashboardSnapshot } from './types.js';
 import { setSnapshot, addLogClient, removeLogClient, pushLogLines } from './store.js';
 import { dispatch } from './router.js';
 
@@ -13,14 +13,26 @@ const DEFAULT_PORT = 3100;
 
 let server: http.Server | null = null;
 let dashboardSecret: string | null = null;
+let hostCommand: DashboardCommand | null = null;
+let hostVersion: string | null = null;
 
 export function getDashboardSecret(): string | null {
   return dashboardSecret;
 }
 
+export function getHostCommand(): DashboardCommand | null {
+  return hostCommand;
+}
+
+export function getHostVersion(): string | null {
+  return hostVersion;
+}
+
 export function startDashboard(config: DashboardConfig = {}): void {
   const port = config.port || DEFAULT_PORT;
   dashboardSecret = config.secret || null;
+  hostCommand = config.command || null;
+  hostVersion = config.hostVersion || null;
 
   if (!dashboardSecret) {
     console.warn('[dashboard] Starting without secret — endpoints are unauthenticated');

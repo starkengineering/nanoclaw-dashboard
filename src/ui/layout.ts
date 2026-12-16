@@ -2,12 +2,14 @@
  * Shared HTML layout for dashboard pages.
  * Dark theme, nav sidebar, api() helper for authenticated fetch calls.
  */
-import { getDashboardSecret } from '../server.js';
+import { getDashboardSecret, getHostVersion } from '../server.js';
+import { DASHBOARD_VERSION } from '../version.js';
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Overview', icon: '&#9632;' },
   { href: '/dashboard/agent-groups', label: 'Agent Groups', icon: '&#9654;' },
   { href: '/dashboard/sessions', label: 'Sessions', icon: '&#8635;' },
+  { href: '/dashboard/tasks', label: 'Tasks', icon: '&#9200;' },
   { href: '/dashboard/channels', label: 'Channels', icon: '&#8644;' },
   { href: '/dashboard/messages', label: 'Messages', icon: '&#9993;' },
   { href: '/dashboard/users', label: 'Users', icon: '&#9679;' },
@@ -165,10 +167,45 @@ const CSS = `
   }
   .tab:hover { color: #e0e0e0; }
   .tab.active { color: #7eb8da; border-bottom-color: #7eb8da; }
+
+  /* Stark fork: version label, buttons, code blocks */
+  .sidebar .version { font-size: 11px; color: #666; padding: 0 20px 12px; line-height: 1.5; }
+  .btn {
+    background: #1e2a35;
+    color: #7eb8da;
+    border: 1px solid #2a3a4a;
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    margin-right: 4px;
+  }
+  .btn:hover { background: #253545; }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+  .btn-warn { background: #3a3a1a; color: #facc15; border-color: #4a4a2a; }
+  .btn-warn:hover { background: #45451f; }
+  .code-block {
+    background: #151515;
+    border: 1px solid #2a2a2a;
+    border-radius: 6px;
+    padding: 12px;
+    font-family: monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 16px;
+  }
+  .muted { color: #666; font-size: 11px; }
 `;
+
+/** Server-side HTML escape for values placed into the layout. */
+function esc(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 
 export function layout(title: string, activePath: string, bodyHtml: string): string {
   const token = getDashboardSecret() || '';
+  const hostVersion = getHostVersion();
 
   const navHtml = NAV_ITEMS.map(
     (item) =>
@@ -193,6 +230,15 @@ export function layout(title: string, activePath: string, bodyHtml: string): str
       const res = await fetch(path, { headers });
       if (!res.ok) throw new Error('API error: ' + res.status);
       return res.json();
+    }
+    // POST with the dashboard token; throws with the server's error message (Stark fork).
+    async function apiPost(path) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (TOKEN) headers['Authorization'] = 'Bearer ' + TOKEN;
+      const res = await fetch(path, { method: 'POST', headers, body: '{}' });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || ('API error: ' + res.status));
+      return body;
     }
     function badge(text, color) {
       return '<span class="badge badge-' + color + '">' + esc(text) + '</span>';
@@ -235,6 +281,7 @@ export function layout(title: string, activePath: string, bodyHtml: string): str
 <body>
   <div class="sidebar">
     <h1>NanoClaw</h1>
+    <div class="version">Dashboard ${esc(DASHBOARD_VERSION)} &middot; Stark fork${hostVersion ? `<br>${esc(hostVersion)}` : ''}</div>
     <nav>${navHtml}</nav>
   </div>
   <div class="main">
