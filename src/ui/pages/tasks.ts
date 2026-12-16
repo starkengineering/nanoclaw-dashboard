@@ -84,7 +84,7 @@ export function tasksPage(): string {
             '<td style="white-space:nowrap">' + actions(t) + '</td>' +
             '</tr>';
         }
-        html += '</table><p class="muted">Finished one-off tasks drop off this list; open one by id with /dashboard/tasks?id=...</p>';
+        html += '</table><p class="muted">Finished one-off tasks drop off this list (NanoClaw keeps only armed and paused tasks live).</p>';
         document.getElementById('content').innerHTML = html;
       } catch (e) {
         document.getElementById('content').innerHTML = '<div class="loading">Error: ' + esc(e.message) + '</div>';
