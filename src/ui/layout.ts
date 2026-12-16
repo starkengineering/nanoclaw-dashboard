@@ -9,7 +9,7 @@ const NAV_ITEMS = [
   { href: '/dashboard', label: 'Overview', icon: '&#9632;' },
   { href: '/dashboard/agent-groups', label: 'Agent Groups', icon: '&#9654;' },
   { href: '/dashboard/sessions', label: 'Sessions', icon: '&#8635;' },
-  { href: '/dashboard/tasks', label: 'Tasks', icon: '&#9200;' },
+  { href: '/dashboard/tasks', label: 'Tasks', icon: '&#9719;' },
   { href: '/dashboard/channels', label: 'Channels', icon: '&#8644;' },
   { href: '/dashboard/messages', label: 'Messages', icon: '&#9993;' },
   { href: '/dashboard/users', label: 'Users', icon: '&#9679;' },
@@ -169,7 +169,9 @@ const CSS = `
   .tab.active { color: #7eb8da; border-bottom-color: #7eb8da; }
 
   /* Stark fork: version label, buttons, code blocks */
-  .sidebar .version { font-size: 11px; color: #666; padding: 0 20px 12px; line-height: 1.5; }
+  .sidebar { display: flex; flex-direction: column; }
+  .sidebar nav { flex: 1; }
+  .sidebar .version { font-size: 11px; color: #666; padding: 12px 20px 0; line-height: 1.5; border-top: 1px solid #2a2a2a; }
   .btn {
     background: #1e2a35;
     color: #7eb8da;
@@ -281,8 +283,8 @@ export function layout(title: string, activePath: string, bodyHtml: string): str
 <body>
   <div class="sidebar">
     <h1>NanoClaw</h1>
-    <div class="version">Dashboard ${esc(DASHBOARD_VERSION)} &middot; Stark fork${hostVersion ? `<br>${esc(hostVersion)}` : ''}</div>
     <nav>${navHtml}</nav>
+    <div class="version">Dashboard ${esc(DASHBOARD_VERSION)} &middot; Stark fork${hostVersion ? `<br>${esc(hostVersion)}` : ''}</div>
   </div>
   <div class="main">
     ${bodyHtml}

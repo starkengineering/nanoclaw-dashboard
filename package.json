@@ -1,6 +1,6 @@
 {
   "name": "@nanoco/nanoclaw-dashboard",
-  "version": "0.3.0-stark.1",
+  "version": "0.3.0-stark.2",
   "description": "Dashboard for NanoClaw (Stark Engineering fork: adds a Tasks page with Pause, Arm and Run now)",
   "type": "module",
   "main": "dist/index.js",
